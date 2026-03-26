@@ -1,0 +1,54 @@
+# Frontend (Vite): gere public/build com
+#   docker compose --profile assets run --rm node
+# ou na máquina host: npm install && npm run build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: "${APP_URL:-http://localhost:8000}"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-escalas}
+      DB_USERNAME: ${DB_USERNAME:-escalas}
+      DB_PASSWORD: ${DB_PASSWORD:-escalas}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  node:
+    image: node:22-alpine
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    profiles:
+      - assets
+    command: ["sh", "-c", "npm install && npm run build"]
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-escalas}
+      POSTGRES_USER: ${DB_USERNAME:-escalas}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-escalas}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres_data:
