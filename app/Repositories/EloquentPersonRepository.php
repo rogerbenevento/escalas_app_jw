@@ -17,7 +17,7 @@ class EloquentPersonRepository implements PersonRepository
     {
         return Person::query()
             ->where('active', true)
-            ->with('blockedMeetingRoles')
+            ->with('meetingRolePrivileges')
             ->orderBy('id')
             ->get();
     }

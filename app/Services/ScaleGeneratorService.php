@@ -59,7 +59,7 @@ class ScaleGeneratorService
                     throw new \RuntimeException(
                         "Não há pessoas suficientes para '{$role->name} > {$slot->name}'. ".
                         "Necessário: {$required}, disponível: {$candidates->count()}. ".
-                        'Verifique cargos permitidos, bloqueios e regra de repetição recente.'
+                        'Verifique privilégios, restrições e regra de repetição recente.'
                     );
                 }
 

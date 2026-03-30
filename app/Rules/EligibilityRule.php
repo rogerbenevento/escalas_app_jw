@@ -10,17 +10,16 @@ class EligibilityRule implements RuleInterface
 {
     public function apply(Collection $candidates, ScaleContext $context): Collection
     {
-        $slot = $context->meetingRoleSlot;
-        $allowed = $slot->relationLoaded('allowedRoles')
-            ? $slot->allowedRoles->pluck('role')
-            : $slot->allowedRoles()->pluck('role');
-
-        if ($allowed->isEmpty()) {
-            return collect();
-        }
+        $meetingRoleId = (int) $context->meetingRole->id;
 
         return $candidates
-            ->filter(fn (Person $p) => $allowed->contains($p->role))
+            ->filter(function (Person $p) use ($meetingRoleId) {
+                if ($p->relationLoaded('meetingRolePrivileges')) {
+                    return $p->meetingRolePrivileges->contains('id', $meetingRoleId);
+                }
+
+                return $p->meetingRolePrivileges()->where('meeting_roles.id', $meetingRoleId)->exists();
+            })
             ->values();
     }
 }

@@ -12,7 +12,6 @@ use App\Repositories\EloquentPersonRestrictionRepository;
 use App\Repositories\EloquentScheduleRepository;
 use App\Rules\AvoidRecentParticipantsRule;
 use App\Rules\EligibilityRule;
-use App\Rules\PersonMeetingRoleBlockRule;
 use App\Rules\RestrictionRule;
 use App\Rules\RotationRule;
 use App\Services\ScaleGeneratorService;
@@ -37,7 +36,6 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(ScheduleRepository::class),
                 [
                     $app->make(EligibilityRule::class),
-                    $app->make(PersonMeetingRoleBlockRule::class),
                     $app->make(RestrictionRule::class),
                     $app->make(RotationRule::class),
                     $app->make(AvoidRecentParticipantsRule::class),

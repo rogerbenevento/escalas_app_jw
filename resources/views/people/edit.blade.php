@@ -25,21 +25,21 @@
         </div>
         @if ($meetingRoleGroups->isNotEmpty())
             @php
-                $blockedSelected = array_map('intval', (array) old(
-                    'blocked_meeting_role_ids',
-                    $person->blockedMeetingRoles->pluck('id')->all()
+                $selectedMeetingRoles = array_map('intval', (array) old(
+                    'meeting_role_ids',
+                    $person->meetingRolePrivileges->pluck('id')->all()
                 ));
             @endphp
             <fieldset class="border-t border-slate-200 pt-4">
-                <legend class="text-sm font-medium text-slate-700">Funções de reunião</legend>
-                <p class="mt-1 text-xs text-slate-500">Marque as funções em que esta pessoa <strong>não</strong> deve ser designada.</p>
+                <legend class="text-sm font-medium text-slate-700">Privilégios</legend>
+                <p class="mt-1 text-xs text-slate-500">Marque as funções que esta pessoa tem permissão para exercer.</p>
                 <div class="mt-3 max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-3">
                     @foreach ($meetingRoleGroups as $group)
                         <label class="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
-                            <input type="checkbox" name="blocked_meeting_role_ids[]" value="{{ $group->checkbox_value }}"
+                            <input type="checkbox" name="meeting_role_ids[]" value="{{ $group->checkbox_value }}"
                                 class="mt-0.5 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
-                                @checked(count(array_intersect($group->ids, $blockedSelected)) > 0)>
-                            <span>Não designar para: {{ $group->name }}</span>
+                                @checked(count(array_intersect($group->ids, $selectedMeetingRoles)) > 0)>
+                            <span>{{ $group->name }}</span>
                         </label>
                     @endforeach
                 </div>

@@ -20,16 +20,16 @@ class PersonController extends Controller
     public function store(StorePersonRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $blockedMeetingRoleIds = $data['blocked_meeting_role_ids'] ?? [];
-        unset($data['blocked_meeting_role_ids']);
+        $meetingRoleIds = $data['meeting_role_ids'] ?? [];
+        unset($data['meeting_role_ids']);
 
         if (! array_key_exists('active', $data)) {
             $data['active'] = true;
         }
 
         $person = $this->people->create($data);
-        $person->blockedMeetingRoles()->sync($blockedMeetingRoleIds);
+        $person->meetingRolePrivileges()->sync($meetingRoleIds);
 
-        return response()->json($person->load('blockedMeetingRoles'), 201);
+        return response()->json($person->load('meetingRolePrivileges'), 201);
     }
 }

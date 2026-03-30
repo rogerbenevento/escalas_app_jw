@@ -35,15 +35,15 @@ class PersonWebController extends Controller
     public function store(StorePersonRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $blockedMeetingRoleIds = $data['blocked_meeting_role_ids'] ?? [];
-        unset($data['blocked_meeting_role_ids']);
+        $meetingRoleIds = $data['meeting_role_ids'] ?? [];
+        unset($data['meeting_role_ids']);
 
         if (! array_key_exists('active', $data)) {
             $data['active'] = true;
         }
 
         $person = $this->people->create($data);
-        $person->blockedMeetingRoles()->sync($this->expandBlockedMeetingRoleIds($blockedMeetingRoleIds));
+        $person->meetingRolePrivileges()->sync($this->expandMeetingRoleIds($meetingRoleIds));
 
         return redirect()
             ->route('people.index')
@@ -52,7 +52,7 @@ class PersonWebController extends Controller
 
     public function edit(Person $person): View
     {
-        $person->load('blockedMeetingRoles');
+        $person->load('meetingRolePrivileges');
 
         return view('people.edit', [
             'person' => $person,
@@ -63,11 +63,11 @@ class PersonWebController extends Controller
     public function update(UpdatePersonRequest $request, Person $person): RedirectResponse
     {
         $data = $request->validated();
-        $blockedMeetingRoleIds = $data['blocked_meeting_role_ids'] ?? [];
-        unset($data['blocked_meeting_role_ids']);
+        $meetingRoleIds = $data['meeting_role_ids'] ?? [];
+        unset($data['meeting_role_ids']);
 
         $this->people->update($person, $data);
-        $person->blockedMeetingRoles()->sync($this->expandBlockedMeetingRoleIds($blockedMeetingRoleIds));
+        $person->meetingRolePrivileges()->sync($this->expandMeetingRoleIds($meetingRoleIds));
 
         return redirect()
             ->route('people.index')
@@ -104,7 +104,7 @@ class PersonWebController extends Controller
      * @param  list<int|string>  $ids
      * @return list<int>
      */
-    private function expandBlockedMeetingRoleIds(array $ids): array
+    private function expandMeetingRoleIds(array $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
         if ($ids === []) {

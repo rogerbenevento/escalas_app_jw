@@ -27,11 +27,11 @@ class Person extends Model
     }
 
     /**
-     * Funções de reunião em que esta pessoa não deve ser designada.
+     * Funções de reunião que esta pessoa pode exercer.
      */
-    public function blockedMeetingRoles(): BelongsToMany
+    public function meetingRolePrivileges(): BelongsToMany
     {
-        return $this->belongsToMany(MeetingRole::class, 'person_meeting_role_block')
+        return $this->belongsToMany(MeetingRole::class, 'person_meeting_role_privilege')
             ->withTimestamps();
     }
 }

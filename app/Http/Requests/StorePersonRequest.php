@@ -20,8 +20,8 @@ class StorePersonRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', 'string', 'max:64'],
             'active' => ['sometimes', 'boolean'],
-            'blocked_meeting_role_ids' => ['sometimes', 'array'],
-            'blocked_meeting_role_ids.*' => ['integer', 'exists:meeting_roles,id'],
+            'meeting_role_ids' => ['sometimes', 'array'],
+            'meeting_role_ids.*' => ['integer', 'exists:meeting_roles,id'],
         ];
     }
 }
